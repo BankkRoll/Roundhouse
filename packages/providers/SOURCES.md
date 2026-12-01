@@ -37,6 +37,7 @@ These are carried over from `packages/hetzner/SOURCES.md` and were checked again
 | Creating a project API token (Read / Read & Write)                                               | [Generating an API token](https://docs.hetzner.com/cloud/api/getting-started/generating-api-token/)                                                                          | `PROVIDERS.hetzner`             |
 
 Changelog entries that shaped the code:
+
 - [2026-10-12 Link headers deprecated](https://docs.hetzner.cloud/changelog#2026-10-12-link-header-deprecation): pagination reads `meta.pagination` only.
 - [2026-09-08 `deprecated` field removed on 2026-11-02](https://docs.hetzner.cloud/changelog#2026-09-08-removing-the-deprecated-field): offers use `locations[].deprecation`; legacy fields are optional.
 - [2026-04-30 `GET /<resource>/{id}/actions/{action_id}` deprecated](https://docs.hetzner.cloud/changelog#2026-04-30-deprecate-get-resource-action-endpoints): actions are polled with `GET /actions?id=`.
@@ -44,6 +45,7 @@ Changelog entries that shaped the code:
 - [2026-04-22 Leading whitespace in SSH keys invalid](https://docs.hetzner.cloud/changelog#2026-04-22-ssh-key-validation): keys are sent normalised.
 
 Not verifiable from the docs:
+
 1. Whether the scope check precedes body validation, which the token probe
    (`POST /ssh_keys` with an empty body) relies on.
 2. The IPv6 host address: the API returns the /64, and `<prefix>::1` is what
@@ -81,6 +83,7 @@ Not verifiable from the docs:
 | Root password emailed when no SSH key is given                                                                                                    | [Root password email](https://docs.digitalocean.com/support/i-did-not-get-an-email-of-my-droplets-root-password/)                                                                    | quirks                                  |
 
 Not verifiable from the docs:
+
 1. Whether a scope check precedes body validation (the write probes rely on it).
 2. Current distribution slugs `ubuntu-24-04-x64`, `ubuntu-22-04-x64`, `debian-12-x64`: they follow the documented convention; the spec's only example is `ubuntu-20-04-x64`.
 3. Whether a firewall applied by tag is enforced before first boot; DigitalOcean applies changes asynchronously (`pending_changes`).
@@ -110,6 +113,7 @@ Not verifiable from the docs:
 | User data must be base64 through the API; cloud-init on Linux images                                                                          | [Cloud-init user data](https://docs.vultr.com/how-to-deploy-a-vultr-server-with-cloudinit-userdata), [cloud-init Vultr datasource](https://docs.cloud-init.io/en/latest/reference/datasources/vultr.html)             | `toBase64`, security model         |
 
 Not verifiable from the docs:
+
 1. What each ACL grants, which ACLs each endpoint needs, and what a root key's `acls` lists. `validateToken` treats `manage_users` or an empty list as unrestricted and otherwise requires `provisioning`, `subscriptions`, and `firewall`.
 2. Tag grammar, length, and count limits (none documented; the spec's examples contain spaces).
 3. A user data size limit (none documented; the adapter caps at 16 KiB).
@@ -142,6 +146,7 @@ Not verifiable from the docs:
 | Metadata service: all regions, base64 user data, `PUT /v1/token` then `Metadata-Token`                                                                                       | [Metadata service](https://techdocs.akamai.com/cloud-computing/docs/overview-of-the-metadata-service), [Metadata API](https://techdocs.akamai.com/cloud-computing/docs/metadata-service-api) | security model                         |
 
 Not verifiable from the docs:
+
 1. Allowed tag characters (`=` and `.` are not forbidden anywhere; examples contain spaces).
 2. Whether Linode labels are unique per account (the fake treats them as unique, as the API is known to).
 3. The `X-OAuth-Scopes` value for a real token (only `unknown` was seen without one).

@@ -3,6 +3,7 @@
 ## Status
 
 Accepted.
+
 - Date: 2026-10-27
 - Implements the protocol parts of 0011 (image push) and 0012 (web shell),
   under the rules of 0014 §15.
@@ -73,6 +74,7 @@ frame and one plain fixture per agent frame.
 ### Behaviour decided while implementing
 
 These depart from, or settle, what 0011, 0012 and 0014 left open.
+
 - **No 30 s grace after the terminal leaves.** 0012 keeps a session alive
   for 30 s after its browser socket closes, and also says there is no
   resume in v1. Without resume nothing can ever reattach in those 30 s, so

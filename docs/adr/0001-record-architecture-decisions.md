@@ -15,6 +15,7 @@ behind a decision are lost and get relitigated or quietly broken.
 We record architecturally significant decisions as Architecture Decision Records
 in `docs/adr`, in the format described by Michael Nygard in
 [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions).
+
 - Files are named `NNNN-short-title.md` with a zero-padded, sequential number.
 - Each ADR has: title, status, date, context, decision, consequences.
 - Status is one of Proposed, Accepted, Deprecated, or Superseded by ADR-NNNN.

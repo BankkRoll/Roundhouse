@@ -3,6 +3,7 @@
 ## Status
 
 Proposed.
+
 - Date: 2026-10-22
 - Phase: 4
 - Protocol: version 6 (`exec_*` frames)
@@ -24,6 +25,7 @@ complete the developer surface: an MCP server, templates, a web shell, a
 cost estimator, and Hetzner provisioning.
 
 MCP facts (sources at the end):
+
 - **Spec version.** The latest is **2026-07-28**.
   - **Core.** The core is stateless: no `initialize` handshake, no
     `Mcp-Session-Id`. Every request carries
@@ -61,6 +63,7 @@ MCP facts (sources at the end):
 implemented with `@modelcontextprotocol/server` v2 and its Hono adapter,
 mounted on the existing router. A spike must confirm that it runs in
 workerd; the fallback is Cloudflare's `createMcpHandler`.
+
 - **Stateless.** No session IDs are issued, and cross-call state is passed
   as handles in tool arguments, such as change set IDs. `GET` and `DELETE`
   answer 405.
@@ -75,6 +78,7 @@ workerd; the fallback is Cloudflare's `createMcpHandler`.
   calls per minute, through the rate-limit binding.
 
 **Authentication.** Every request needs `Authorization: Bearer`.
+
 1. **API tokens** (`tok_…`) work as they do on REST. Their scopes are
    their tools' permissions. Clients that let users set a header use
    this.
@@ -186,6 +190,7 @@ a human in the dashboard. (Draining and resuming a node became tools with
 the dashboard's review panel. `apply_change_set` applies only when **all**
 of the following hold; otherwise it returns
 `{ status: "awaiting_confirmation", review_url }`, not an error:
+
 - the token carries `changes:auto_apply`;
 - the change set was created by the same token, or the same OAuth grant;
 - the target environment is not `protected` (0006);
@@ -237,6 +242,7 @@ the OAuth client ID. Reads are not audited, as for REST. New actions:
 ```
 
 Validation goes beyond the shape:
+
 - refs are unique;
 - every `${{ref.VAR}}` names a ref and a variable it defines, or a
   built-in;
@@ -247,6 +253,7 @@ Validation goes beyond the shape:
 
 **Rendering.** `renderTemplate(template, { inputs, existingSlugs })`
 returns `StagedOp[]` (0006):
+
 1. a `service.create` per service, with `ref: "new:<n>"`, slugs
    deduplicated with -2, -3 against `existingSlugs`, and references
    rewritten to the final slugs;
@@ -282,6 +289,7 @@ CREATE UNIQUE INDEX templates_ws_slug_version_uq ON templates(workspace_id, slug
 
 `POST /v1/projects/{projectId}/export-template` drafts a manifest from a
 project:
+
 - Images are pinned by their active digest. Git sources are kept.
 - Configs are kept.
 - Non-secret variable values are kept as written, references included.
@@ -331,6 +339,7 @@ Agent → control:
 ```
 
 **Agent** (`internal/shell`).
+
 - **Open.** `POST /containers/{id}/exec` with `Tty`, `AttachStdin`,
   `AttachStdout` and `AttachStderr`, then a hijacked `start`. Output is
   coalesced into frames every 20 ms.
@@ -346,6 +355,7 @@ Agent → control:
 
 **Relay.** `GET /v1/workloads/{workloadId}/shell?cols=&rows=` is a
 WebSocket.
+
 - The Worker authenticates: a session cookie with Origin checked, or a
   `tok_` with the `shell:open` scope for the CLI. OAuth tokens are
   refused. It then checks `shell:open` on the workload's workspace.
@@ -367,6 +377,7 @@ WebSocket.
 
 **Recording.** The instance setting `shell_recording` is
 `"metadata" | "full"`, default `"full"`.
+
 - In `full`, the DO records an asciicast v2 stream (header, `[t, "o", data]`
   and `[t, "i", data]` events), compresses it with zstd, and encrypts it
   to the project's age recipient (0004).
@@ -416,6 +427,7 @@ provisioning and refreshed daily from `GET /server_types`. Other nodes are
 priced by the operator (`PATCH …/nodes/{id}`, `nodes:manage`).
 
 **Allocation** (`packages/shared/src/costs.ts`, pure).
+
 1. **Node capacity** is `C_cpu = cores × 1000` (no overcommit) and
    `C_mem = memoryMb`.
 2. **Each live placement's raw share** is
@@ -494,6 +506,7 @@ ALTER TABLE node_join_tokens ADD COLUMN provision_id TEXT REFERENCES node_provis
 ```
 
 `PROVISION_WORKFLOW` (instance ID `prov_…`):
+
 1. Mint a join token (15 min) linked to the provision.
 2. `provisionServer(hz, { name, serverType, location, controlPlaneUrl, joinToken, sshPublicKey, workspaceId, allowSsh, builder })`
    with a 5 min `AbortSignal`, then record `server_id` and the IPs.
@@ -533,6 +546,7 @@ ALTER TABLE node_join_tokens ADD COLUMN provision_id TEXT REFERENCES node_provis
   Hetzner token can create billable servers.
 
 **Dashboard.** The Add server → **Hetzner** tab is enabled:
+
 1. Connect a token, with the scope checked and read-only rejected.
 2. Choose a role (app or builder), then cards from `recommend` with live
    gross prices and currency, a location, and an optional SSH key.

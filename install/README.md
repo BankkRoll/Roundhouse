@@ -46,6 +46,7 @@ configuration and changes it only through the admin API, which listens on
 `localhost:2019`. A systemd drop-in
 (`/etc/systemd/system/caddy.service.d/roundhouse.conf`) replaces the packaged
 `ExecStart` with `caddy run --environ --resume`:
+
 - On first start there is no saved config, so Caddy starts empty (admin API
   only) and the packaged Caddyfile is never loaded.
 - Caddy autosaves every config the agent pushes, and `--resume` reloads it

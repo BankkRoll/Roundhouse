@@ -11,6 +11,7 @@ plane must push desired state to nodes with low latency, and nodes must report
 heartbeats and facts back.
 
 Constraints:
+
 - Nodes are often behind NAT or firewalls, and operators should not have to open
   an inbound management port on every server.
 - A Worker cannot hold long-lived outbound connections to arbitrary hosts, but a

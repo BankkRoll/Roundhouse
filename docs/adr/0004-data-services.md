@@ -3,6 +3,7 @@
 ## Status
 
 Proposed.
+
 - Date: 2026-10-22
 - Phase: 2
 - Protocol: version 4
@@ -15,6 +16,7 @@ Names follow the Roundhouse rename (0013, "Naming").
 
 Phase 1 runs stateless containers. `SERVICE_KINDS` already includes
 `database`, but nothing behind it differs from an app:
+
 - **No persistent storage.** Containers keep nothing across a replace.
 - **Unsafe rollout.** The agent starts the new container before stopping
   the old one. Two Postgres processes on one data directory would corrupt
@@ -29,6 +31,7 @@ Phase 1 runs stateless containers. `SERVICE_KINDS` already includes
   (HTTP), so a database cannot be reached from outside.
 
 Facts that constrain the design (sources at the end):
+
 - **Docker volume quotas.** `--storage-opt size` limits only a container's
   writable layer, on overlay2 over XFS with `pquota`. The `local` volume
   driver has no size quota.
@@ -85,6 +88,7 @@ version }`. `renderDatabaseService(engine, version)` expands it into the
 following.
 
 **Service and config.**
+
 - `kind: "database"`, an `image` source with the pinned digest reference,
   `replicas: 1`, and `strategy: "recreate"`.
 - Resources default to 1000 m CPU and 1024 MiB memory (512 MiB for Redis).
@@ -108,6 +112,7 @@ Worker with `crypto.getRandomValues`.
 | mongodb  | `MONGO_INITDB_ROOT_PASSWORD`, `ROUNDHOUSE_RO_PASSWORD`; plain `MONGO_INITDB_ROOT_USERNAME=root`                 | `MONGO_URL=mongodb://root:${{MONGO_INITDB_ROOT_PASSWORD}}@${{ROUNDHOUSE_PRIVATE_DOMAIN}}:27017/?authSource=admin`, `DATABASE_URL` (same)                                             |
 
 Notes:
+
 - **Redis** has no password environment variable in its image. The
   template sets the command to `["sh", "-c", "exec redis-server --requirepass \"$REDIS_PASSWORD\" --user \"roundhouse_ro on >$ROUNDHOUSE_RO_PASSWORD ~* &* +@read -@dangerous\" --appendonly yes"]`.
   The password is then visible to processes inside the container only.
@@ -153,6 +158,7 @@ volumes?: { id: IdString; size_mb: number; project_id: IdString; environment_id:
 ```
 
 **Agent invariants.** These hold even if the control plane is wrong.
+
 1. A volume missing from `volumes` is never deleted. It is reported as
    `orphaned`. Only a `volume_delete` frame deletes data.
 2. At most one container mounts a volume at a time. A workload with
@@ -203,6 +209,7 @@ restore and migration output. It is stored in R2 and indexed in
 
 **On the node.** The volumes root is `/var/lib/roundhouse/volumes`
 (agent config `volumes.root`).
+
 - Each volume is a filesystem, or a project-quota tree, mounted at
   `<root>/mnt/<volume_id>`.
 - The container gets the bind mount `<root>/mnt/<volume_id>/data` →
@@ -231,6 +238,7 @@ container can write past its end.
 **Why not project quotas** (amendment, 2026-10-27). The first draft
 preferred XFS and ext4 project quotas when present, for their lower
 overhead. They are not a hard limit against the container:
+
 - A file's project ID is an inode attribute that its owner may change
   with `FS_IOC_FSSETXATTR` (`chattr -p`). The kernel refuses that only
   to a caller outside the initial user namespace, and Docker runs
@@ -250,12 +258,14 @@ yet, so the agent refuses `volumes.quota: xfs` and `ext4` with that
 explanation, and `auto` never picks them. Revisit when both do.
 
 **Resizing.**
+
 - Shrinking is refused (`422 volume_shrink_unsupported`).
 - Growing applies online in every mode.
 - The agent mounts every `loop` volume at start, before reconciling any
   workload. Workloads have restart policy `no`, so nothing starts first.
 
 **Placement affinity.**
+
 - `volumes.node_id` is null until the first deployment. The scheduler then
   places the replica with `diskMb = size_mb`, and the same `db.batch()` that
   writes the placement sets `node_id`.
@@ -306,6 +316,7 @@ A deleted volume enters `pending_deletion` for `VOLUME_DELETE_GRACE_MS =
 `scheduled()` checks `controller.cron`.
 
 **The minute tick** (`lib/dispatch.ts`) is a set of registered _claimers_:
+
 - backup policies due;
 - cron services due (0010);
 - alert evaluation (0008);
@@ -391,6 +402,7 @@ Read & Write. Without the setting, backup routes return
 **Pipeline on the agent** (`internal/backup`): source, then the RHBK1
 container, then zstd, then age, then fixed-size parts, then presigned
 `PUT`s, with 2 parts in flight.
+
 - **Source** for `dump`: the engine's tool, run with `docker exec` inside
   the database container. The tool then always matches the server version,
   and credentials come from the container's own environment. The commands
@@ -427,6 +439,7 @@ container, then zstd, then age, then fixed-size parts, then presigned
 - **SHA-256** is computed over the stored (encrypted) bytes.
 
 **Workflow** `BACKUP_WORKFLOW`, instance ID = `bak_…`:
+
 1. Insert or claim the `backups` row.
 2. `CreateMultipartUpload` and record the `upload_id`.
 3. Presign the first 16 `UploadPart` URLs, each valid for 1 h, and send
@@ -453,6 +466,7 @@ uploads after 1 day.
 `POST /v1/backups/{id}/restore` takes
 `{ mode: "in_place" | "new_service", target_environment_id?, target_node_id?, confirm }`.
 `confirm` must equal the service slug.
+
 - **`in_place`**: needs `backups:restore`.
   1. Take a safety backup (`trigger: pre_restore`), skipped only with
      `skip_safety_backup: true`.
@@ -632,6 +646,7 @@ combines the two.
 starts `VOLUME_MIGRATION_WORKFLOW`, instance ID `mig_…`. Migration copies
 through object storage, so it works between any two nodes, mesh or not,
 and leaves a backup behind:
+
 1. **Check.** The target node is online with protocol 4 or later, passes
    the scheduler (disk, selector), and has `quota_mode` other than `none`,
    unless the source also has `none`.
@@ -654,6 +669,7 @@ from `used_bytes` and the last backup's throughput before the operator
 confirms. Any failure before step 5 restarts the service on the source.
 
 **As built** (amendment, 2026-10-27):
+
 - The route also needs `deployments:create` (the move redeploys), a fresh
   session, and `confirm` equal to the service slug. `GET
   /v1/volumes/{id}/migration-targets` lists every node of the workspace
@@ -706,6 +722,7 @@ read-only transactions, single statements, row caps and typed results.
 | `provision_readonly` | all        | creates `roundhouse_ro` (system use only, never from the API)                                                  |
 
 **Read-only by default, enforced three ways.**
+
 1. **Principal.** `mode: "read"` connects as `roundhouse_ro`. `write` uses
    the admin credential.
 2. **Transaction.**
@@ -733,6 +750,7 @@ dashboard, a typed service slug once per browser session. Each statement
 runs in its own transaction and is committed if it succeeds.
 
 **Audit.**
+
 - `database.query_executed` records every `raw` query, read or write: mode,
   the first 2 KiB of the statement, its SHA-256, row count, duration and
   outcome.
@@ -745,6 +763,7 @@ runs in its own transaction and is committed if it succeeds.
 `PUT /v1/services/{id}/tcp-proxies` takes
 `{ environment_id, container_port, allowed_cidrs: string[] }`, also
 available as a staged op.
+
 - Only single-replica services can use it.
 - The control plane allocates a host port from the instance setting
   `tcp_proxy_port_range` (default `20000-29999`), unique per node, and
@@ -783,6 +802,7 @@ ALTER TABLE nodes ADD COLUMN public_hostname TEXT;
 ```
 
 **As built** (amendment, 2026-10-27):
+
 - The table has `project_id` and `created_by` and no `node_id`: public
   ports are unique across the instance (`tcp_proxies_public_port_uq`), so
   a service keeps its port wherever it is placed, and the host is read
@@ -829,6 +849,7 @@ environment (the original table named `variables:reveal`, which ADR 0014
 removed), and a fresh session.
 
 One call runs the rotation:
+
 1. **Claim or start.** The service's `running` row in
    `credential_rotations` is resumed when its lease (`updated_at`, two
    minutes) has expired, and a second call within it gets 409. Otherwise
@@ -894,6 +915,7 @@ recent rotations (`services:read`).
 | `PUT`, `DELETE /v1/services/{serviceId}/tcp-proxies`                | `services:manage`                                           | `tcp_proxy.enabled` / `tcp_proxy.disabled` |
 
 New RBAC actions:
+
 - `data:read`, `backups:manage`: owner, admin and member.
 - `data:write`, `backups:restore`: owner and admin.
 

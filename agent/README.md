@@ -48,6 +48,7 @@ go vet ./...
 ## Workloads
 
 `run` converges Docker to the latest `desired_state` (`internal/runtime`):
+
 - **Reconcile** every 5 s, immediately on a new generation and on container
   events. Containers labelled `roundhouse.managed=true` carry their workload,
   deployment, service, project, spec hash, generation, routes and drain time,
@@ -168,6 +169,7 @@ ingress address reaches only routed ports.
 
 On builder nodes (`join --builder`), `internal/builder` turns a `build_job`
 into an image in the local registry and answers with `build_result`.
+
 1. **Fetch.** The system `git` shallow-fetches exactly `commit_sha` into
    `<data-dir>/builds/<build_id>-*`, deleted after every build. A token
    travels as an `http.<origin>/.extraHeader` in `GIT_CONFIG_*` environment

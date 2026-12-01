@@ -3,6 +3,7 @@
 ## Status
 
 Proposed.
+
 - Date: 2026-10-22
 - Phase: 3
 - Protocol: version 5
@@ -21,6 +22,7 @@ only hostnames in the node's desired routes), `internal` and `off`.
 
 Three problems appear as soon as there are custom domains or more than one
 node:
+
 1. **HTTP-01 and TLS-ALPN-01 break across ingress nodes.** With 0005,
    every ingress node serves every route, and DNS may point a hostname at
    several of them. Each node's Caddy keeps its ACME state on local disk,
@@ -37,6 +39,7 @@ node:
    would otherwise be claimable.
 
 Facts (sources at the end):
+
 - **Caddy on-demand TLS.** The `permission` module `http` with `endpoint`
   replaces the deprecated `ask` field; Caddy sends `?domain=`. A permission
   module is mandatory, and the old `interval`/`burst` rate limits were
@@ -97,6 +100,7 @@ and generated domains fall back to per-name HTTP-01 through the same path.
 The dashboard shows the 50-per-week warning in that case.
 
 **ACME client** (`apps/api/src/lib/acme/`, WebCrypto only).
+
 - **Protocol.** RFC 8555 with ES256 account keys, against Let's Encrypt
   production by default. The directory URL is an instance setting, which
   is how tests point it at Pebble.
@@ -130,6 +134,7 @@ The dashboard shows the 50-per-week warning in that case.
   `renew_after <= now`.
 
 **Distribution to nodes (protocol 5).**
+
 - **Manifest.** `desired_state.certificates: { id, sha256, not_after }[]`
   (≤ 4096) lists what an ingress node must hold. It is small, so the
   desired state stays small.
@@ -208,6 +213,7 @@ SSL and Certificates → Edit and DNS → Edit on it. Both go in the instance
 setting `saas: { zone_id, api_token (sealed), cname_target, fallback_origin }`.
 
 **Setup** (`PUT /v1/instance/domains`):
+
 1. Create the proxied records `fallback_origin`
    (`origin.<saas zone>`, A/AAAA to every ingress node; the list is updated
    when ingress nodes change) and `cname_target`
@@ -220,6 +226,7 @@ setting `saas: { zone_id, api_token (sealed), cname_target, fallback_origin }`.
    `inet roundhouse`.
 
 **Adding a hostname:**
+
 1. `POST /zones/{zone}/custom_hostnames` with
    `{ hostname, ssl: { method: "http", type: "dv", settings: { min_tls_version: "1.2" } } }`,
    then `GET` it for the DCV records. Store `cf_custom_hostname_id`.
@@ -243,6 +250,7 @@ setting `saas: { zone_id, api_token (sealed), cname_target, fallback_origin }`.
    `active` and the origin certificate is on every ingress node.
 
 **Limits enforced.**
+
 - Wildcard custom hostnames return `422 wildcard_requires_enterprise`
   unless `saas.enterprise: true`.
 - Apex hostnames are accepted with a warning: they work only if the
@@ -468,6 +476,7 @@ New RBAC action: `domains:manage` (owner, admin, member). New ID prefix:
 Built (2026-10-27): direct mode, `managed` TLS with the control-plane ACME
 client, HSTS, wildcards through DNS-01, `cert_status` reporting, and the
 agent's certificate store. Where the build differs from the decision above:
+
 - **Routing and the mesh.** Every ingress server runs Caddy. Without the
   WireGuard mesh (0005) a server routes a hostname only to replicas running
   on it, so DNS guidance names the servers that run the service (A/AAAA

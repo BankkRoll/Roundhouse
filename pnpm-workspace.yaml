@@ -14,3 +14,9 @@ overrides:
   # NOTE: a transitive dependency resolved zod 4.6.5, below the fix for
   # GHSA-mrhx-c7xc-m3w5 (memory exhaustion on oversized input).
   zod: "^4.6.7"
+  # NOTE: drizzle-kit pulls esbuild 0.18 through @esbuild-kit/core-utils, below
+  # the fix for GHSA-67mh-4wv8-2f99 (dev server accepts cross-origin requests).
+  "@esbuild-kit/core-utils>esbuild": "^0.25.0"
+  # NOTE: @modelcontextprotocol/client pins cross-spawn 7.0.x, below the fix
+  # for the critical advisory patched in 7.1.0.
+  cross-spawn: "^7.1.0"

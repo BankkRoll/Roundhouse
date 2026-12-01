@@ -47,6 +47,7 @@ its own service on a node, so restarting the agent never restarts ingress),
 the git server and the prober. Then it runs:
 
 `api.test.mjs` (`node --test`), in order:
+
 1. setup with the master key, sign out and back in, `apps_domain` =
    `127.0.0.1.nip.io`, `tls_mode` = `off`;
 2. a join token, the real `join --builder` (with `--insecure` only on Docker

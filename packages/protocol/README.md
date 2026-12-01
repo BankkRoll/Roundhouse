@@ -26,6 +26,7 @@ CI fails if `schema/` or `fixtures/` are stale.
 Hand-written fixtures (`hello.json`, `logs-runtime.json`, …) are plain
 messages. Generated ones come from `scripts/gen-fixtures.ts` and are excluded
 from formatting in `biome.json`:
+
 - `signed-*.json`: control frames signed with a fixed RFC 8032 test key
   (`desired_state`, `build_job`, `build_cancel`). The Go tests verify the
   signature, decode the payload and re-encode it, so a field that exists on
@@ -83,6 +84,7 @@ environments took 4 first, so each phase moved up by one (ADR 0015):
 `MIN_PROTOCOL_VERSION` rises to N−1 with each phase's release, not with
 its contracts. Bump `PROTOCOL_VERSION`, in both `src/versions.ts` and
 `go/messages.go`, when:
+
 - a change is breaking; or
 - the control plane must know whether an agent understands something new
   before sending it. Version 2 gates `build_job` and workload placement.

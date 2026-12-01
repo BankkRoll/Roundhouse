@@ -75,6 +75,7 @@ Existing domains keep their mode when `custom_domains_mode` changes.
 ## Adding a domain
 
 In SaaS mode, `POST /v1/services/{id}/domains` (and change sets) does:
+
 1. `POST /zones/{zone}/custom_hostnames` with
    `{ hostname, ssl: { method: "http", type: "dv", settings: { min_tls_version: "1.2" } }, custom_origin_server: "origin-<workspace>.<zone>" }`,
    then `GET` it, because the create answer may omit the validation
@@ -88,6 +89,7 @@ In SaaS mode, `POST /v1/services/{id}/domains` (and change sets) does:
    (Cloudflare calls apex A records an unsupported setup).
 
 The domain's `records` ask for:
+
 - `CNAME <host> → customers.<zone>` (`routing`);
 - the ownership TXT `_roundhouse.<host>` (`ownership`), still required:
   routing on the servers trusts only the control plane's verification;

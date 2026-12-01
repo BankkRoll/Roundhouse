@@ -140,6 +140,7 @@ discarded: `install.sh` then refuses downloads (only `--binary` works) and
 ## Repository protections
 
 The workflows assume these settings; configure them before the first release.
+
 - **Tag rulesets**: rulesets targeting `refs/tags/agent-v*` and
   `refs/tags/cli-v*` that restrict creation, update and deletion to release
   maintainers and block force pushes. Without them, anyone with write access
@@ -149,6 +150,7 @@ The workflows assume these settings; configure them before the first release.
   only deploy from their own tags (see above).
 
 The workflows also enforce, independently of settings:
+
 - the tagged commit must be an ancestor of `origin/main`, so only reviewed code
   is ever signed;
 - a release that already has assets is never re-published; re-running a
@@ -164,6 +166,7 @@ independently.
 
 Planned rotation keeps old and new keys trusted side by side, so installers
 fetched before and after the switch both keep working:
+
 1. Generate a new keypair as above.
 2. Land a PR that **adds** the new public key as a second PEM block in the
    installer's `RELEASE_PUBLIC_KEYS_PEM`, after the current one. Installers
@@ -181,6 +184,7 @@ the install scripts do, so running nodes and installed CLIs are unaffected by
 a rotation.
 
 Compromise:
+
 1. Delete the signing secret immediately so no further releases can be signed
    with it.
 2. Land a PR that **replaces** the compromised block (do not keep it alongside

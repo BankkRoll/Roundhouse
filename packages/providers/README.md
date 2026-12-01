@@ -64,6 +64,7 @@ scopes for the connect dialog.
 
 `provision.ts` owns every safety rule. Adapters supply small primitives
 (`ProviderDriver`).
+
 1. Validate the input and build the user data before any API call.
 2. Validate the token.
 3. Find a managed server with this node name and reuse it; refuse a name an
