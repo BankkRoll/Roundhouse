@@ -22,6 +22,7 @@ There is no stable release yet. Fixes land on `main`. For the agent, the latest
 Test only against an install you run yourself.
 
 In scope:
+
 - **Control plane** (`apps/api`, `apps/web`): authentication, role-based
   access between users and workspaces, secret storage, and the agent
   connection endpoints.

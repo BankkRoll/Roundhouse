@@ -3,6 +3,7 @@
 ## Status
 
 Accepted; implemented 2026-10-27 (see "Implementation notes").
+
 - Date: 2026-10-22
 - Phase: 2
 - Protocol: version 4 (see "Rollout and compat")
@@ -14,6 +15,7 @@ Names follow the Roundhouse rename (0013, "Naming").
 ## Context
 
 Phase 1 runs a project on one node in practice:
+
 - Each environment has its own Docker bridge on the node, and Docker
   isolates bridges from each other. A bridge exists on one host only, so a
   replica on node A cannot reach a replica of the same environment on
@@ -34,6 +36,7 @@ The `nodes` table already has `wg_ip` and `wg_pubkey` columns, and
 `install.sh` already installs `wireguard-tools`.
 
 Facts that constrain the design (sources at the end):
+
 - **wgctrl-go** configures existing WireGuard devices: the Linux kernel
   module through generic netlink, and userspace devices through the UAPI
   socket. Creating the interface is out of its scope. `wgtypes` generates
@@ -95,6 +98,7 @@ Every service replica also gets a **mesh IP** from its node's /24,
 allocated by the control plane per placement (`placements.mesh_ip`, lowest
 free, freed when the placement ends). The agent maps it 1:1 to the
 container's bridge IP with nftables:
+
 - DNAT on traffic arriving for the mesh IP;
 - SNAT to the mesh IP on traffic the container sends over `wg0`.
 
@@ -104,6 +108,7 @@ the environment "network" spans nodes.
 ### Mesh topology and key management
 
 **Keys are generated on the agent.**
+
 - With the mesh enabled (agent config `mesh.mode: auto | kernel | userspace
   | off`, default `auto`), the agent creates `<data-dir>/wireguard.key`
   (0600) with `wgtypes.GeneratePrivateKey`.
@@ -119,6 +124,7 @@ frame like any other. A node's peer list is every other node with a
 nodes the address plan allows.
 
 **Reachability.**
+
 - The agent reports `nat: "public" | "nat"`. It is `public` when the
   control plane's observed address for the connection (`CF-Connecting-IP`
   at connect, forwarded to the node DO) is assigned to one of the node's
@@ -151,6 +157,7 @@ rotates.
 
 **Key rotation.** Rotation runs every 90 days
 (`MESH_KEY_MAX_AGE_MS`), or on `POST .../nodes/{id}/mesh/rotate-key`:
+
 1. The control plane sets `desired_state.mesh.rotate_key: true` for node X.
 2. X generates a new key, keeps using the old one, and sends
    `mesh_key { public_key, epoch }`.
@@ -234,6 +241,7 @@ integer unique per install, assigned at environment creation, so nftables
 can key on it.
 
 `WorkloadSpec` gains two fields:
+
 - `mesh_ip?: string`. It is **excluded** from the spec hash
   (`SPEC_HASH_EXCLUDED_FIELDS`), because a new mesh IP changes NAT rules,
   not the container.
@@ -290,6 +298,7 @@ table inet roundhouse {
 ```
 
 Properties:
+
 - **Same environment, different node.** The sending node checks the
   destination is in the source's environment (`env_<tag>_out`). The
   receiving node checks the source is in the destination's environment
@@ -311,6 +320,7 @@ Properties:
 
 **Docker prerequisites.** The agent checks them at start and reports
 `accept_fwmark`.
+
 - **iptables backend** (the default): the agent inserts
   `-I DOCKER-USER -m mark --mark <m>/<m> -j ACCEPT` once and re-checks it
   every reconcile, because Docker recreates `DOCKER-USER` on restart.
@@ -330,6 +340,7 @@ The dashboard shows the exact fix.
 The agent serves `<service>.<environment>.<project>.internal` (slugs) on
 `10.200.N.2:53`, UDP and TCP, through the DNS server it already runs for
 Caddy upstreams (`internal/ingress/dns.go`).
+
 - **Who may ask.** It answers only queries whose source is a local
   container bridge IP. Docker's embedded resolver forwards from the
   container's namespace, so the source is the container. It looks up the
@@ -359,6 +370,7 @@ the normal rollout. Volume services restart once (`stop_first`, 0004).
 ### Cross-node ingress
 
 The upstream DNS on `127.0.0.1:2021` now answers a route's name with:
+
 - the **bridge IPs** of healthy local replicas;
 - the **mesh IPs** of healthy replicas on other nodes.
 
@@ -460,6 +472,7 @@ same zone, then bin-packing, then node ID.
 ### Node lifecycle
 
 `NODE_STATUSES` keeps `draining` and `maintenance`, both operator-set:
+
 - `draining` means no new placements, and the drain workflow is moving
   workloads off.
 - `maintenance` means drained and safe to reboot. Heartbeats don't change
@@ -480,6 +493,7 @@ handshakes and readiness, for the dashboard's Servers → Network view.
 
 **Drain** is a Workflow, `DRAIN_WORKFLOW`, with the instance ID
 `drain-<node_id>-<ts>`:
+
 1. Set the node to `draining`.
 2. For each live placement on the node, **stateless** first, schedule the
    same deployment replica elsewhere (`excludeNodeIds: [node]`), insert a
@@ -502,6 +516,7 @@ deployments may use the node again.
 (`OFFLINE_AFTER_MS`), as today. The node DO alarm then waits
 `RESCHEDULE_AFTER_MS = 120_000` more, to ride out agent restarts and
 network blips. After that:
+
 - **Stateless** replicas of live deployments are rescheduled like a drain
   move, without waiting for the old one. The old placement is
   `state = 'lost'`. If the node comes back, its next `desired_state` no
@@ -698,6 +713,7 @@ registry over the mesh, drain and offline rescheduling, and the scheduler
 additions. Where the build differs from the decision above:
 
 **Protocol and contracts**
+
 - **Version.** The mesh shipped at protocol 5 (`MESH_PROTOCOL_VERSION = 5`),
   not 4: protocol 4 went to sealed environments first (ADR 0014).
 - **Preshared keys** travel as one box per frame (`mesh.psks_sealed`,
@@ -708,6 +724,7 @@ additions. Where the build differs from the decision above:
   agent's private DNS needs to answer names and order replicas.
 
 **Reachability**
+
 - **NAT inference** is the agent's: `nat: "public"` when `mesh.endpoint` is
   set, or when an up interface (not Docker's, `wg0`, `rh-dns0` or
   loopback) holds a global IPv4 that is not RFC 1918, CGNAT or link-local;
@@ -718,6 +735,7 @@ additions. Where the build differs from the decision above:
   roaming-only rule applies to the public side of a public/NAT pair.
 
 **Isolation and DNS (agent)**
+
 - The `fwd` chain starts with `ct state established,related` (marked
   and accepted), so replies of cross-node connections pass before
   `iifname "wg0" drop`; `wg0` traffic with a source outside the supernet
@@ -732,12 +750,14 @@ additions. Where the build differs from the decision above:
   mesh addresses carry.
 
 **Cross-node ingress**
+
 - A service with a local replica also gets a route-only workload listing
   its replicas on other nodes; the agent serves them only while no local
   replica is healthy, so an ingress node fails over instead of answering
   "no route".
 
 **Data model**
+
 - **No `ended_at`.** A mesh IP is cleared when its deployment stops being
   live, and `placements_node_mesh_ip_uq` is unique on `(node_id, mesh_ip)`
   where `mesh_ip` is set. A move (drain, offline rescheduling) inserts a
@@ -758,6 +778,7 @@ additions. Where the build differs from the decision above:
   and `configured_at`. Everything is in migration 0021.
 
 **Cron runs**
+
 - A run placed on a meshed node gets `cron_runs.mesh_ip` from the node's
   /24, live while it is `starting` or `running` (a partial unique index
   frees it the moment it ends). Runs take addresses from the top of the
@@ -768,6 +789,7 @@ additions. Where the build differs from the decision above:
   starts and ends. Runs follow the environment span rule like replicas.
 
 **Registry over the mesh**
+
 - **Pull credentials** live on the node row: user `node-<ULID lowercase>`,
   32 random bytes sealed under the KEK (`registry_pull`, field = node ID),
   and the bcrypt hash computed once with `bcryptjs` when the password is
@@ -794,6 +816,7 @@ additions. Where the build differs from the decision above:
   to builder) handshook within 180 s.
 
 **Node lifecycle**
+
 - **Drain progress** is a `node_drains` row (moves, blocked services,
   status `running | blocked | failed | completed | cancelled`), read with
   `GET /v1/workspaces/{ws}/nodes/{id}/drain`. A move that finds no node or
@@ -815,6 +838,7 @@ additions. Where the build differs from the decision above:
   says ("+0.5 per same-service replica in the same zone").
 
 **Dashboard, CLI and MCP**
+
 - Servers → Network and each server's mesh and drain sections, and the
   CLI's `servers mesh`, `servers drain` and `servers resume`, read and
   call the routes above.
@@ -844,6 +868,7 @@ additions. Where the build differs from the decision above:
   removing servers.
 
 **Not built here**
+
 - The relayed-pair and key-rotation integration tests, and the
   `e2e/phase2` real-stack run.
 

@@ -3,6 +3,7 @@
 ## Status
 
 Proposed.
+
 - Date: 2026-10-22
 - Phase: 4
 - Protocol: version 6 (`image_push`, edge gateway)
@@ -22,6 +23,7 @@ in that account. The goal is a provider switch per service, `nodes` ↔
 variables model.
 
 Facts (sources at the end; this area changes monthly):
+
 - **Status and plan.** Containers have been GA since 2026-04-13, on the
   Workers Paid plan.
 - **Model.** A container belongs to a Durable Object class in a Worker
@@ -110,6 +112,7 @@ interface PlacementConfig {
 A service may use `provider: "cloudflare"` only if all of these hold. The
 apply-time validation in 0006 enforces them, with
 `422 provider_ineligible` and the failing rule:
+
 - `kind: "app"`;
 - `networking.port` set;
 - no volume;
@@ -140,6 +143,7 @@ apex.
 ### Runtime Worker
 
 Each Cloudflare-provider service-environment gets one Worker script:
+
 - **Name:** `rh-<base32(sha256(service_id "/" environment_id))[0..20]>`.
 - **Code:** a generic runtime bundle, `apps/cf-runtime/`, built with the
   control plane and embedded in it as a text module.
@@ -190,6 +194,7 @@ That would hit the 128-variable and 5 KB limits, and would leave every
 resolved secret at rest in another product. `RuntimeEnv` is a
 `WorkerEntrypoint` on the control plane, reachable only through service
 bindings in the same account, never over HTTP. `resolveEnv(token)`:
+
 1. verifies `token = HMAC-SHA256(derive(master, "runtime-token"), service_id "|" environment_id "|" generation)`,
    where `generation` is bumped on every Cloudflare deploy and on disable;
 2. unseals the active Cloudflare deployment's `env_sealed`;
@@ -230,6 +235,7 @@ container's environment.
 
 The deploy workflow (0003) branches on `placement.provider` after
 `resolve-variables` and the build. Steps for `cloudflare`:
+
 1. **push**: `image_push`, or a direct reference.
 2. **script**: upload or update the runtime script with the new
    `RH_CONFIG`, and rotate `RH_RUNTIME_TOKEN` (new generation). On first
@@ -284,6 +290,7 @@ CREATE TABLE cf_deployments (
 ### Reaching node services
 
 Findings that set the scope:
+
 - Container outbound HTTP or HTTPS on ports 80 and 443 can be intercepted
   by `outboundByHost`, and the handler can call a `vpc_networks` binding.
   Workers VPC reaches a tunnel-attached network.
@@ -291,6 +298,7 @@ Findings that set the scope:
   nor routed through VPC by any documented path.
 
 Decision for Phase 4:
+
 - **HTTP to node services: supported, behind an experimental flag**
   (`cloudflare.mesh_access`, because Workers VPC is in beta).
   - **Gateway.** One or more nodes labelled
@@ -326,6 +334,7 @@ Decision for Phase 4:
     integration.
 
 Protocol 6:
+
 - `desired_state.edge_gateway?: { listen: string; tunnel_token: string /* credential */; tokens: { env_tag: number; key_id: string; secret_hash: string }[] }`.
 - The `sys_cloudflared` system workload, derived by the agent like
   `sys_registry`.

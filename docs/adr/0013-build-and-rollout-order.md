@@ -3,6 +3,7 @@
 ## Status
 
 Proposed.
+
 - Date: 2026-10-22
 - Covers: 0004–0012
 
@@ -29,6 +30,7 @@ without third-party accounts.
 **Naming.** The rename sweep (Roundhouse → Roundhouse) lands **before**
 Phase 2's contracts PR. New identifiers in 0004–0012 exist only in their
 renamed form:
+
 - labels `roundhouse.*`
 - built-ins `ROUNDHOUSE_*`
 - datasets and queues `roundhouse-*` / `roundhouse_*`
@@ -58,6 +60,7 @@ or frame is sent only at or above its gate, and the scheduler's
 **Control-plane signing key rotation.** ADR 0002 left key rollover as a
 TODO (`agent/internal/conn/conn.go`). Phases 2–4 add many
 credential-carrying frames, so rollover lands in Phase 2:
+
 - `welcome.next_keys: { kid, public_key, not_before }[]`, signed by the
   current key, lets the agent pin successors.
 - `POST /v1/instance/signing-keys/rotate` (`instance:manage`) generates a
@@ -111,6 +114,7 @@ claimers.
 
 **Fakes.** All live in `e2e/lib/` and are shared with unit tests. Each is
 backed by fixtures recorded from official docs or live accounts:
+
 - `fake-s3.mjs`, which enforces R2's rules;
 - `fake-github.mjs`;
 - `fake-cloudflare.mjs` (DNS, custom hostnames, Workers scripts and
@@ -126,6 +130,7 @@ verification scripts.
 
 Each phase starts with **one contracts PR**, owned by the phase lead. It
 must be merged before any workstream starts, and it contains:
+
 1. **Protocol:** zod schemas in `packages/protocol/src`, the Go types in
    `packages/protocol/go`, JSON Schemas, signed fixtures verified by both
    sides, the version gates, and `carriesCredentials` updates.
@@ -232,6 +237,7 @@ in parallel.
 
 **Phase 2 real-stack e2e** (`node e2e/phase2/run.mjs`, CI job
 `e2e-phase2`, 60 min budget):
+
 1. **Two nodes, mesh, isolation.** Two agents join, `GET /mesh` shows a
    direct path, and `mesh_ready` is true on both. Production and staging
    spread over both nodes cannot reach each other by IP or name.
@@ -276,6 +282,7 @@ in parallel.
 contracts PR), so the three streams run in parallel.
 
 **Phase 3 real-stack e2e** (`e2e-phase3`, 75 min):
+
 1. **Preview lifecycle** with the fake GitHub, for Next.js + Postgres:
    opened → environment `pr-1` with its own database and one comment;
    synchronize → redeploy and the comment is updated; a fork PR stays
@@ -319,6 +326,7 @@ contracts PR), so the three streams run in parallel.
 until 4B lands.
 
 **Phase 4 real-stack e2e** (`e2e-phase4`, 60 min):
+
 1. **MCP** with the SDK client and a `tok_` token: list, stage a database,
    `awaiting_confirmation`. A token with `changes:auto_apply` applies, and
    Postgres goes active. OAuth runs through CIMD, consent (Playwright),
@@ -362,6 +370,7 @@ until 4B lands.
 ### Rollout to users
 
 Each phase ships as one control-plane release plus one agent release.
+
 1. **Deploy the control plane.** It accepts N−1 agents, so nothing breaks
    while nodes upgrade.
 2. **Upgrade nodes** one at a time with `install.sh --upgrade`. In Phase

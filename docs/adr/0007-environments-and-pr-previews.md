@@ -3,6 +3,7 @@
 ## Status
 
 Proposed.
+
 - Date: 2026-10-22
 - Phase: 3
 - Protocol: no change
@@ -19,6 +20,7 @@ Docker network (0003) and, with 0005, its own isolation set across nodes.
 `POST /v1/projects/{id}/environments` can copy configs and variables from
 another environment. `environments` already has `pr_number` and
 `source_branch`. Missing:
+
 - a proper clone that handles volumes and database credentials;
 - a diff between environments;
 - promotion of a tested change, its exact image included, into
@@ -32,6 +34,7 @@ to `installation` and `push`. Webhook deliveries are deduplicated by
 `X-GitHub-Delivery` in `github_deliveries`.
 
 GitHub facts (sources at the end):
+
 - **`pull_request` actions** include `opened`, `reopened`, `synchronize`
   (head branch updated), `closed` (merged or not, see
   `pull_request.merged`), `ready_for_review`, `converted_to_draft`,
@@ -69,6 +72,7 @@ clone?: {
 The clone is built as a change set (0006, `source: "promote"` with
 `source_ref` = the source environment) and applied right away. Applying
 it creates:
+
 - **Configs.** The latest config version of each service, as version 1 in
   the new environment.
 - **Variables**, per `variables`. Exception: the credential variables of
@@ -89,6 +93,7 @@ environment.
 
 **Delete.** `DELETE /v1/environments/{environmentId}` refuses
 `kind: "production"`. In one batch it:
+
 - marks every live deployment `removed`;
 - sets volumes to `pending_deletion` (72 h grace, 0004);
 - deletes domains;
@@ -126,6 +131,7 @@ credential variables.
 
 The response is a **change set** in the target environment (`source:
 "promote"`). It is never applied by the promote call. It contains:
+
 - `config.patch` ops for the config differences;
 - `variable.set`/`variable.delete` ops per `include.variables`;
 - with `include.image`, a `deployment.promote { service_id,
@@ -214,6 +220,7 @@ ALTER TABLE environments ADD COLUMN preview_id TEXT REFERENCES preview_environme
 | `closed`                                 | Delete the environment (merged or not), status `closed`, update the comment                                                                                                                                                    |
 
 **Gate.**
+
 - Same-repo PRs (`head.repo.full_name == base.repo.full_name`) pass.
 - Fork PRs, and PRs whose `head.repo` is null, are treated as forks:
   - `fork_policy: "disabled"`: status `fork_disabled` and a comment that
@@ -225,6 +232,7 @@ ALTER TABLE environments ADD COLUMN preview_id TEXT REFERENCES preview_environme
     `pending_approval`, and comments that the new commits need approval.
 
 **Create.**
+
 1. **Count.** If `max_active` previews are already `creating` or `active`,
    set `queued_limit` and comment. The minute tick promotes the oldest
    `queued_limit` preview whenever a slot frees.
@@ -263,6 +271,7 @@ recreates the preview.
 
 This is the rule the whole feature is built around: **a preview built
 from a fork never receives a secret that exists outside that preview.**
+
 - **Same-repo PRs** (`same_repo_secrets: "copy"`, the default): variables
   are cloned as in a normal clone. Their authors already have write access
   to the repository and its deploy pipeline.
@@ -410,6 +419,7 @@ shows the decision.
 
 The previews half of this ADR is implemented, with ADR 0014 section 14 on
 top. Where the build differs from the text above:
+
 - **No `JOBS` queue.** The webhook starts `PREVIEW_WORKFLOW` directly, one
   instance per delivery and project (`prv-<pr>-<hash>`). Its steps: the
   approver's permission (collaborators API, only for the approval label),

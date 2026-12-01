@@ -3,6 +3,7 @@
 ## Status
 
 Accepted; implemented with the changes listed under "Implementation notes".
+
 - Date: 2026-10-22
 - Phase: 3
 - Protocol: version 5
@@ -63,6 +64,7 @@ interface CronConfig {
 ```
 
 For `kind: "cron"`:
+
 - `cron` is required, and `deploy.replicas`, `healthcheck`, `networking.port`
   and `generated_domain` are ignored. The API rejects domains and TCP
   proxies with `422 cron_has_no_endpoint`.
@@ -78,6 +80,7 @@ reviewed like everything else.
 `packages/shared/src/cron.ts` exports a pure, dependency-free parser plus
 `nextRuns(schedule, timezone, from, count)`. It is the only implementation;
 the agent never parses schedules.
+
 - **Fields.** Five, in this order:
   - minute 0–59
   - hour 0–23
@@ -153,6 +156,7 @@ the state is resumed. Arming does not trigger a run.
 
 The 0004 minute tick has a `cron` claimer. For each `cron_states` row with
 `next_run_at <= now` (at most 100 per tick), it:
+
 1. Lists the slots between `next_run_at` and `now` with
    `nextRuns(…, last_scheduled_for, k)`, capped at 1,000.
 2. Splits them: the **latest** slot runs if
@@ -168,6 +172,7 @@ The 0004 minute tick has a `cron` claimer. For each `cron_states` row with
    Then it enqueues `{ kind: "cron", id: crn_… }` on `JOBS`.
 
 The rules that follow:
+
 - At most **one catch-up run** happens, however long the control plane or
   the cron trigger was down. Older slots are recorded once, never run.
 - Pausing stops everything: no runs, and no missed records while paused.
@@ -178,6 +183,7 @@ The rules that follow:
 
 The `JOBS` consumer starts `CRON_RUN_WORKFLOW` with the run ID as instance
 ID.
+
 1. **Concurrency.** Look for a run of the same (service, environment) in
    `starting` or `running`.
    - `forbid`: mark this run `skipped` with
@@ -245,6 +251,7 @@ and forwards them to `ProjectRoom` under the topic
 `{ kind: "cron_run_logs", run_id }`.
 
 The agent runs jobs in `internal/jobs`, separate from the reconciler:
+
 - **Containers.** Job containers carry `roundhouse.kind=job`,
   `roundhouse.run_id` and the namespace label. The reconciler's garbage
   collection skips them, because `desired_state` is a complete list of
@@ -377,6 +384,7 @@ and `pre_deploy_finished`.
 ## Implementation notes
 
 Where the implementation differs from the text above:
+
 - **Protocol.** Jobs ship in protocol 6 (`JOBS_PROTOCOL_VERSION = 6`, ADR
   0015), and `job_run` is always a credential frame because its environment
   is a sealed `job-env` box bound to the node, run and workload (ADR 0014).

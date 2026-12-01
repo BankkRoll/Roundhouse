@@ -13,6 +13,7 @@ and what "done" means. Design background is in [docs/adr](docs/adr).
 ## Needs live verification
 
 These are covered by tests against fakes only:
+
 - Cloudflare Containers (the README says "Preview").
 - Cloudflare for SaaS custom hostnames.
 - Point-in-time restore against a real R2 bucket: the agent's integration

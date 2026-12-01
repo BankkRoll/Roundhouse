@@ -3,6 +3,7 @@
 ## Status
 
 Proposed.
+
 - Date: 2026-10-22
 - Phase: 2
 - Depends on: 0003. Used by 0004 (adding a database), 0007 (promote), and
@@ -16,6 +17,7 @@ built-ins. See 0013, "Naming".
 Phase 1 edits are immediate. `PATCH /v1/services/{id}` inserts config
 version N+1, `PUT .../variables` rewrites variables, and a deploy is a
 separate click. That leaves three gaps:
+
 - A real change touches several services at once: add a database, point
   `api` at it, raise `worker` replicas. Each edit lands, and may deploy, on
   its own, so the project passes through states nobody intended.
@@ -51,6 +53,7 @@ CREATE TABLE canvas_layouts (
 ```
 
 **Edges** come from two sources:
+
 - `kind: "reference"` edges are derived on read from
   `variableDependencies(...)` over the environment's _current_ variables,
   plus any staged ones (rendered dashed while staged). They are never
@@ -180,6 +183,7 @@ for display. Staged values are sealed under the project DEK with AAD
 Direct edits (`PATCH /v1/services/{id}`, `PUT .../variables`, CLI, CI) stay
 and keep working. They advance versions, which is how a staged op ends up
 stale. Apply and the explicit `rebase` route check every op:
+
 1. **No drift**: the current version equals `base`. The op applies as is.
 2. **Drift that merges**: for `config.patch`, compute the pointers the
    concurrent change touched, `diff(config@base, config@current)`. If they
@@ -199,6 +203,7 @@ its values. `theirs` drops the op. Both bump `revision`.
 `POST /v1/change-sets/{id}/apply { expected_revision, deploy: "affected" | "none" }`
 runs `planApply` (pure, in `packages/shared/src/changes.ts`, unit-tested)
 and then commits:
+
 1. **Lock.** `UPDATE change_sets SET status='applying', revision=revision+1
    WHERE id=? AND status='open' AND revision=?`. If no row changes, the
    result is `409 change_set_changed`: someone edited the set after the
@@ -233,6 +238,7 @@ and then commits:
    `workflow_instance_id`.
 
 `deploy: "affected"`, the default, deploys:
+
 - every service whose config, own variables or volume changed;
 - every service whose _resolved_ environment changes because a variable it
   references changed. This is computed with `variableDependencies` over the
@@ -286,6 +292,7 @@ purpose. They are cosmetic and fire on every drag, and the audit log
 records changes to what runs.
 
 New RBAC actions:
+
 - `changes:approve`: owner and admin.
 - `changes:auto_apply`: owner, admin and member. It lets an API token apply
   a set it created without a human; see 0012. A browser session never
@@ -301,6 +308,7 @@ New audit actions: `change_set.created`, `change_set.approved`,
 the following, with schemas in `apps/api/src/schemas.ts`.
 
 Server → browser:
+
 - `change_set.updated { change_set: ChangeSetSummary }`: id, status,
   revision, op count, conflicted count, and the ops' masked diffs. Sent
   after every op mutation, rebase, approve and apply.
@@ -312,6 +320,7 @@ Server → browser:
   (0–11) derived from the user ID.
 
 Browser → server:
+
 - `presence.update { environment_id, selection, editing }`. The room keeps
   only the latest per socket, accepts at most 10 per second per socket
   (extras are dropped), and broadcasts presence at most every 100 ms.
@@ -326,6 +335,7 @@ visible in everyone's review panel within one broadcast.
 
 React Flow, `@xyflow/react` 12.x (MIT), in
 `apps/web/src/features/canvas/`.
+
 - **Layout.** The canvas is the project page's main view, and the existing
   service list is a toggle with full parity: every action on the canvas
   can be done from the list. Clicking a node opens the service drawer
@@ -440,6 +450,7 @@ React Flow, `@xyflow/react` 12.x (MIT), in
 ## Implementation notes
 
 Decided while building it, where the text above left room:
+
 - **Review states.** A set carries `review_status` (`none`, `submitted`,
   `approved`, `rejected`) besides `approved_by`. `POST …/submit` asks for a
   review, and `POST …/reject` sits beside `…/approve` (both `changes:approve`,

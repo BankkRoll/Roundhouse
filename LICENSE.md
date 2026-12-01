@@ -32,6 +32,7 @@ and redistribute the Software for any Permitted Purpose identified below.
 A Permitted Purpose is any purpose other than a Competing Use. A Competing Use
 means making the Software available to others in a commercial product or
 service that:
+
 1. substitutes for the Software;
 
 2. substitutes for any other product or service we offer using the Software
@@ -40,6 +41,7 @@ service that:
 3. offers the same or substantially similar functionality as the Software.
 
 Permitted Purposes specifically include using the Software:
+
 1. for your internal use and access;
 
 2. for non-commercial education;

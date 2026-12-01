@@ -3,6 +3,7 @@
 ## Status
 
 Proposed.
+
 - Date: 2026-10-22
 - Phase: 3
 - Protocol: version 5 (`metrics` frame)
@@ -14,6 +15,7 @@ Names follow the Roundhouse rename (0013, "Naming").
 ## Context
 
 Today:
+
 - **Metrics.** The agent reports node-level usage in each heartbeat (every
   10 s), and the node DO writes one Analytics Engine data point per
   heartbeat (`METRICS`, dataset `roundhouse_metrics`, `indexes: [nodeId]`,
@@ -25,6 +27,7 @@ Today:
 - **Alerts.** There are none.
 
 Facts (sources at the end):
+
 - **Analytics Engine writes.** `writeDataPoint` takes 20 blobs, 20 doubles
   and 1 index (≤ 96 bytes). Blobs total ≤ 16 KB. At most 250 data points
   per invocation. Data is kept 3 months.
@@ -126,6 +129,7 @@ shows the projection in Settings → Usage.
 
 **Query path.** A `MetricsStore` interface (`apps/api/src/lib/metrics/`)
 has two implementations:
+
 - **`AnalyticsEngineStore`** (production). It needs the Worker variable
   `CF_ACCOUNT_ID` and the secret `CF_ANALYTICS_TOKEN` (Account Analytics
   Read), both set by the deploy script. It builds SQL from a typed
@@ -167,6 +171,7 @@ The response is `{ step_s, limits: { cpu_millis, memory_bytes }, series:
 
 **Ingest additions**, in the node DO, where lines are already parsed and
 redacted:
+
 - **Level detection.** Each stored line gains `lvl`:
   1. A JSON line with a string `level`, `severity` or `lvl` key is
      normalised to `trace | debug | info | warn | error | fatal`.
@@ -283,6 +288,7 @@ CREATE TABLE alert_rule_channels (rule_id TEXT NOT NULL REFERENCES alert_rules(i
 | `log_match`          | counted | `{ query: string /* log-query subset: service, level, stream, text */, count: 1..100000, window_s: 60..3600 }`                                                         | matches in the window ≥ `count` / < `count` for `resolve_after_s` |
 
 **Evaluation.**
+
 - **Event rules.** The code that observes the event calls
   `signalAlert(env, AlertSignal)`, which enqueues
   `{ kind: "alert_signal", … }` on `JOBS`. The callers are the deploy
@@ -387,6 +393,7 @@ message.
 | `webhook` | `{ url (https), secret (32 random bytes, base64url) }`   | `POST` JSON, signed (below)                                                                                  |
 
 **Generic webhook format.**
+
 - **Body:**
   `{ "id": "<delivery id>", "type": "incident.firing" | "incident.resolved" | "incident.reminder" | "incident.flapping" | "incident.flapping_ended" | "channel.test", "created_at": <ms>, "workspace_id", "incident": {...}, "rule": {...} }`.
 - **Headers:** `Content-Type: application/json`,
@@ -403,6 +410,7 @@ message.
 
 **Email providers.** `EmailProvider { send({ to, subject, text, html }): Promise<{ id }> }`
 is selected by the instance setting `email_provider`:
+
 - `cloudflare`: the `send_email` binding of Cloudflare Email Service.
   Workers Paid, onboarded sending domain.
 - `resend`, `postmark`: their HTTP APIs, with an API key sealed in the
@@ -458,6 +466,7 @@ otherwise the dashboard polls every 60 s.
 | `GET`, `PUT /v1/me/notification-preferences?workspace_id=` | session                           | none                                        |
 
 New RBAC actions:
+
 - `alerts:read`: every role.
 - `alerts:manage`: owner, admin and member.
 - `channels:manage`: owner and admin. Channel configs hold webhook URLs,
