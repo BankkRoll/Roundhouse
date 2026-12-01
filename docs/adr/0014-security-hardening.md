@@ -3,6 +3,7 @@
 ## Status
 
 Accepted. Amends:
+
 - ADR 0002: join and hello carry an encryption key, and the control-plane
   signing key can roll over (section 13).
 - ADR 0003: variables, environment networks, secret build args, instance
@@ -101,6 +102,7 @@ API-token work in progress on `main` merges as is.
 | `access:manage`        |       ✓       |           |          |        |
 
 Decisions marked "decide" in the brief:
+
 - **Deployer** deploys, redeploys, rolls back, cancels and reads plain values,
   but changes neither config nor variables (any variable, plain or secret).
   Variables change behaviour exactly like config does; a deployer ships what
@@ -159,6 +161,7 @@ A caller passes when **their project role already grants the action** _and_
 listed). Rules only narrow; `project_admin` always passes, so an admin can't
 lock themselves out of an environment they can unprotect. Reads are never
 restricted.
+
 - New projects' `production` environment is created **protected**.
 - The migration leaves **existing** environments unprotected, so the upgrade
   changes nobody's access; the dashboard shows project admins a "Production
@@ -303,6 +306,7 @@ see `resolveServiceVariables` below.
 `classifyVariable(key, value)` in
 `packages/shared/src/variable-classifier.ts` (implemented, 175 tests) picks
 the default tier, shared by API and dashboard:
+
 1. **Public prefix → plain, locked.** `NEXT_PUBLIC_`, `NUXT_PUBLIC_`,
    `EXPO_PUBLIC_`, `PLASMO_PUBLIC_`, `VITE_`, `PUBLIC_` (SvelteKit, Astro,
    Qwik), `REACT_APP_`, `GATSBY_`, `VUE_APP_`, `STORYBOOK_`, `REDWOOD_ENV_`,
@@ -615,6 +619,7 @@ After Phases 2–4 it will be 7, with `MIN_PROTOCOL_VERSION = 6`. Every feature 
 hangs off one gate, `SEALED_ENV_PROTOCOL_VERSION` (Go
 `SealedEnvProtocolVersion`), so the merge renumbers one constant and the
 fixtures.
+
 - `WorkloadSpec.env` is **gone from the wire**; `env_sealed` (nullable,
   required non-null exactly for `service` workloads) replaces it. In Go,
   `WorkloadSpec.Env` and `SecretFiles` remain as `json:"-"` fields that
@@ -668,6 +673,7 @@ workload inside its own project. Now the frame is the attacker's best
 lever: `host` reaches the unauthenticated Caddy admin API and the
 local registry (H1). The agent therefore accepts, for a service workload,
 only:
+
 1. the network computed from the workload's own `project_id` and
    `environment_id`, or
 2. during the one migration rollout, the legacy `roundhouse-<project_id>` of
@@ -806,6 +812,7 @@ left alone).
 
 ADR 0002 left rollover as a TODO. ADR 0013 sketched it for Phase 2 and
 deferred it to this ADR, so that both key systems are designed once:
+
 - **The keyring** (section 5) covers keys that encrypt data at rest.
 - **The signing key** is the Ed25519 key that agents pin to verify frames.
 
@@ -813,6 +820,7 @@ Its private half is an instance secret sealed under the KEK, so
 `KeyRotationWorkflow`'s `rewrap-instance` step already moves it when the
 master key rotates. Rolling the signing key itself is a separate,
 deliberate operation:
+
 - `welcome.next_keys: { kid, public_key, not_before }[]` (at most 2), signed
   by the current key. The agent pins each one next to the current key in its
   0600 key file.
@@ -836,6 +844,7 @@ deliberate operation:
 
 As implemented (`lib/signing-keys.ts`, `routes/signing-keys.ts`,
 `agent/internal/conn/keys.go`, migration `0015`):
+
 - The successor lives in `instance_settings.signing_key_next` (private half
   sealed like `signing_key`, listed in `INSTANCE_SECRET_FIELDS` so
   `KeyRotationWorkflow` re-wraps it). `POST …/rotate` takes an optional
@@ -866,6 +875,7 @@ names.
 ADR 0007 already turns fork previews off by default, withholds `is_secret`
 variables and secret build args from fork previews, gives forks empty
 databases, and expires an approval on every new commit. On top of that:
+
 1. **Withhold by taint, not just by flag.** A plain variable whose value
    resolves through a secret (`${{shared.STRIPE_KEY}}` inside
    `DATABASE_URL`, per `variable-taint.ts`) is withheld too. So is any
@@ -898,6 +908,7 @@ databases, and expires an approval on every new commit. On top of that:
 ADR 0012 already limits the shell to owner and admin, passes `command` as an
 argv array, re-checks role every 60 s, and audits and records sessions. On
 top of that:
+
 1. **Who.** `shell:open` is a project action. It resolves through
    `resolveAccess` to `project_admin` on the workload's project, and a
    protected environment's rules must also allow it (new rule key `shell`,
@@ -1066,6 +1077,7 @@ lands one `0004_*` migration per merge.
 `main` finishes the rename sweep and Phases 2–4 first, then this branch
 merges onto it. The order is fixed, and each step is checked before the
 next:
+
 1. **Rebase** `security/hardening` onto `main`. Apply the rename (module
    paths, npm scope, product strings) to every file this branch added.
 2. **Protocol.** Set `SEALED_ENV_PROTOCOL_VERSION` and `PROTOCOL_VERSION` to

@@ -3,6 +3,7 @@
 ## Status
 
 Accepted.
+
 - Date: 2026-10-23
 - Implements the protocol parts of 0004, 0005, 0008, 0009, 0010 and 0014 §13.
 - Amends 0013 ("Protocol versions") and, where noted below, the frame
@@ -14,6 +15,7 @@ ADR 0013 asks for one contracts PR per phase, merged before any stream
 starts, so feature streams build the agent and control-plane sides in
 parallel without touching `packages/protocol`. Two things changed since
 0013 was written:
+
 - The security branch merged first and took protocol 4 for sealed
   environments (0014 §6).
 - 0014 requires every credential a later frame carries to travel sealed
@@ -76,6 +78,7 @@ never leave the node.
 | Domains and TLS (3F)            | `tls_mode: "managed"`, `desired_state.ingress` and `certificates`, wildcard route hostnames, route `hsts`, `cert_sync`                                                                                                                          | `cert_ack`, `cert_request`, `cert_status`                                                                                                                 |
 
 Rules both languages enforce, beyond formats and limits:
+
 - A mount names a volume listed in the same `desired_state`, owned by the
   workload's own project, environment and service; mount paths are
   absolute, normalised, and never `/`, `/proc`, `/sys`, `/dev` or

@@ -13,6 +13,7 @@ an agent would pin it. So after a compromise no agent's key file can be
 trusted: every node gets a new identity by re-joining with a new join token.
 
 The procedure, in order:
+
 1. [Declare the incident](#1-declare-the-incident)
 2. [Rotate the master key, if it may be exposed too](#2-rotate-the-master-key-if-it-may-be-exposed-too)
 3. [Replace the signing key](#3-replace-the-signing-key)
@@ -60,6 +61,7 @@ signing key sealed under it is no safer. Rotate it **first**, so the
 successor in step 3 is sealed under the new key. The full procedure is in
 [docs/configuration.md](../configuration.md#rotating-the-master-key). In
 short:
+
 1. Set `MASTER_KEYS_PREVIOUS` to the old key and `MASTER_KEY` to a new one
    (`npx wrangler secret put …`). Everyone is signed out; sign in again.
 2. `POST /v1/instance/keys/rotate` (fresh session; audited as
@@ -79,6 +81,7 @@ dump), skip this step.
 There is no single "replace now" action. The emergency replacement is a
 rollover with the shortest delay, completed with force, which deletes the old
 private key.
+
 1. Schedule a successor with the minimum delay of one hour: **Roll over to a
    new key** with **Switch after: 1 hour**, or
 
@@ -116,6 +119,7 @@ still active is handed the old key to pin.
 ## 4. Re-join every node
 
 For each node, one at a time:
+
 1. **Mint a join token** in the node's workspace: **Servers → Add server**,
    or
 
@@ -166,6 +170,7 @@ A node you cannot reach: do step 2 only. Its agent can no longer connect.
 
 `GET /v1/instance/signing-keys` (or the **Signing keys** section) should
 show:
+
 - `retired.kid` is the old key id, and `current.kid` the new one;
 - `next` is `null`;
 - every entry in `nodes` has `state: "ready"`, and no `pinned_kids` contains
@@ -178,6 +183,7 @@ under its new ID, and the redeployed services are healthy.
 
 In the instance audit log (`GET /v1/instance/audit-logs`, filter with
 `action=`), confirm the sequence and that nothing else happened in between:
+
 - `key.rollover_cancelled` (if a rollover was pending),
 - `instance.key_rotation_started` and `instance.key_rotation_completed` (if
   the master key was rotated),

@@ -10,6 +10,7 @@ operator changes (GitHub App, cloud providers, MCP, instance settings) lives
 in the control plane's database, sealed under keys derived from
 `MASTER_KEY`, and is managed in the dashboard. What remains below is what has
 to exist before the dashboard can start, plus development knobs.
+
 - [Control plane](#control-plane): secrets, variables, bindings
 - [Dashboard](#dashboard) and [landing site](#landing-site)
 - [Node agent](#node-agent): config file, flags, environment
@@ -129,6 +130,7 @@ bucket; its secret access key is sealed and write-only), and every
 project's variables.
 
 Settings → Domains & TLS holds the TLS settings (ADR 0009):
+
 - **TLS mode.** `acme` (each server's Caddy orders its own certificates;
   one ingress server only), `managed` (the control plane orders every
   certificate and hands it to the servers; any number of ingress servers),
@@ -162,6 +164,7 @@ Settings → Domains & TLS holds the TLS settings (ADR 0009):
 
 Settings → Platform → Network holds the private network between servers
 (ADR 0005):
+
 - **Mesh** (`mesh_enabled`, off on new installs). Servers join a WireGuard
   mesh: an environment may then span servers, its services reach each other
   at `<service>.<environment>.<project>.internal` wherever they run, and
@@ -175,6 +178,7 @@ Settings → Platform → Network holds the private network between servers
 
 Settings → Platform → Registry holds where builds are stored
 (`registry_storage`, ADR 0005):
+
 - **Filesystem** (the default). Each workspace's first builder keeps
   images on its disk, and only it builds. With the mesh on, every other
   server pulls through it over WireGuard with its own generated credential;
@@ -190,6 +194,7 @@ Each database or volume service has its own data recovery settings
 (ADR 0004), set in the dashboard or through the API, never in the
 environment. No binding, secret or variable is involved: WAL lives in the
 backup storage bucket under `wal/`, encrypted to the project's backup key.
+
 - **Point-in-time recovery** (`pitr` on the backup policy, Postgres only,
   off by default). Needs scheduled backups on, the server holding the
   volume at agent protocol 8, and no custom start command. Scheduled
@@ -266,6 +271,7 @@ event in the App's settings; the Previews page says so until a
 Settings → Cloudflare holds the `cloudflare_account` instance setting (ADR
 0011), set by an instance admin from a fresh browser session with
 `PUT /v1/instance/cloudflare`:
+
 - **Account ID and API token.** The token is checked first (it must list
   Workers scripts and container applications and read the account's
   `workers.dev` subdomain), then sealed and write-only; only its last 4
@@ -300,6 +306,7 @@ fresh sign-in, audited as `instance.settings_updated`):
 | `shell_recording_retention_days` | `30`    | Days a recording is kept after its session ended (1 to 365)       |
 
 Everything else is fixed:
+
 - **Who.** Project admins (`shell:open`) with two-factor authentication on,
   from a browser session that signed in or re-authenticated in the last 10
   minutes. An API token with the `shell:open` scope works for a creator who
@@ -349,6 +356,7 @@ Everything else is fixed:
 ### Rotating the master key
 
 Rotation keeps the install readable throughout (ADR 0014 "Rotation"):
+
 1. Generate a new key. Set `MASTER_KEYS_PREVIOUS` to the current key,
    prepended to any earlier ones, then set `MASTER_KEY` to the new key:
 
@@ -562,6 +570,7 @@ secrets.
 
 `.gitignore` excludes `.dev.vars*` and `.env*` everywhere, except the
 `*.example` templates. In particular, never commit or paste into an issue:
+
 - `MASTER_KEY` or `MASTER_KEYS_PREVIOUS`, or a filled-in `.dev.vars`;
 - a node's `credential`, `identity*.key` or `encryption*.key` files;
 - the CLI's `credentials.json`, or an API token (`tok_…`);

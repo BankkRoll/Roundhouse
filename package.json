@@ -23,8 +23,8 @@
     "dev:node": "node scripts/dev-node.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.4",
-    "turbo": "^2.11.10",
+    "@biomejs/biome": "^2.6.9",
+    "turbo": "^2.11.13",
     "typescript": "~6.0.3"
   }
 }

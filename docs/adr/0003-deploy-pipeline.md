@@ -36,6 +36,7 @@ testable without a GitHub account.
 A deployment moves through
 `queued → building → deploying → active` (or `failed`, `crashed`,
 `cancelled`, and later `removed` / `rolled_back` once superseded).
+
 1. **Create**: snapshot the config version, create `deployments` and
    (for git) `builds` rows.
 2. **Build**: send a signed `build_job` to a node with `capabilities.builder`.
@@ -81,6 +82,7 @@ Caddy runs on every node and is configured only through its admin API on
 environment network, resolved through the agent's DNS server so that moving a
 route never reloads Caddy; see "Ingress swaps without reloads" below. TLS
 mode is set per install:
+
 - `acme`: on-demand certificates; Caddy's `ask` endpoint is served by the
   agent on `127.0.0.1:2020` and allows only hostnames in its desired routes.
 - `internal`: Caddy's local CA (development and tests).
@@ -132,6 +134,7 @@ one hour.
 
 Decisions made while fixing the contracts, which the sections above leave
 open:
+
 - **Protocol version 2.** The change is additive, but the control plane must
   not send `build_job` to, or place workloads on, a version 1 agent, so
   `PROTOCOL_VERSION` is 2 and `MIN_PROTOCOL_VERSION` is 1. Version 3 is
@@ -218,6 +221,7 @@ characters the protocol allows for a network name,
 `roundhouse-env-<hex SHA-256 of "<project_id>/<environment_id>">`. IDs always
 contain `_` and the hash never does, so the two forms cannot collide. TS and
 Go compute the name independently and agree on `fixtures/network-names.json`.
+
 - Private domains (`<service>.<environment>.internal`) are network aliases on
   the environment's network only, so Docker's DNS answers them only inside
   that environment, and Docker's inter-bridge isolation drops traffic between
@@ -290,6 +294,7 @@ loop, at every upstream swap.
 
 Options considered, after reading Caddy's documentation and the source of
 the version we pin (2.11.7, `modules/caddyhttp/reverseproxy`):
+
 - **A stable per-route local upstream that the agent proxies and switches
   atomically.** Swaps would be a pointer change in the agent, but the agent
   joins the data path: an agent restart or crash drops every request.
@@ -310,6 +315,7 @@ search domain being appended. The route's reverse proxy has
 (a `multi` source while a route spans two ports) and no static upstreams. The
 agent answers those names authoritatively over UDP and TCP with the replicas
 the runtime picks, and refuses every other name.
+
 - Caddy's config now depends only on the routes, their ports and the TLS
   mode, so a full `/load` happens only when a hostname or path is added or
   removed, a route's port changes, or the TLS mode changes; never for a swap.
