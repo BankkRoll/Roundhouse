@@ -2,19 +2,19 @@ module github.com/BankkRoll/Roundhouse/cli
 
 go 1.26.8
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
-	filippo.io/age v1.3.2
-	github.com/coder/websocket v1.8.15
+	filippo.io/age v1.4.0
+	github.com/coder/websocket v1.8.17
 	github.com/spf13/cobra v1.10.2
-	golang.org/x/sys v0.50.0
-	golang.org/x/term v0.48.0
+	golang.org/x/sys v0.51.0
+	golang.org/x/term v0.49.0
 )
 
 require (
 	filippo.io/hpke v0.4.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/spf13/pflag v1.0.9 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 )

@@ -453,6 +453,7 @@ func (s *Shipper) apply(st *stream, acked []string, uploads []protocol.WALUpload
 			s.log.Warn("cannot remove a WAL upload record", "file", name, "err", err)
 		}
 	}
+	//lint:ignore SA1019 apps/api/src/lib/age.ts creates X25519 keys, and stored backups use them.
 	recipient, err := age.ParseX25519Recipient(st.recipient)
 	if err != nil {
 		s.log.Error("invalid age recipient for WAL", "volume_id", st.volumeID)

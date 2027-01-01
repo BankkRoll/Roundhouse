@@ -1,3 +1,5 @@
+//lint:file-ignore SA1019 apps/api/src/lib/age.ts creates X25519 keys, and stored backups use them.
+
 package walship
 
 import (

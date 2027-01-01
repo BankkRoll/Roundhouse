@@ -9,14 +9,7 @@
 
 /** Identifier of a deploy stage. */
 export type StageId =
-  | "push"
-  | "build"
-  | "registry"
-  | "schedule"
-  | "start"
-  | "health"
-  | "route"
-  | "live";
+  "push" | "build" | "registry" | "schedule" | "start" | "health" | "route" | "live";
 
 /** A log line printed by a stage. */
 export interface LogLine {

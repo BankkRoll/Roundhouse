@@ -52,12 +52,7 @@ export const PATH_META: Record<
 
 /** Where a server stands in the mesh, most specific first. */
 export type MeshNodeState =
-  | "unsupported"
-  | "not_joined"
-  | "rotating"
-  | "error"
-  | "waiting"
-  | "ready";
+  "unsupported" | "not_joined" | "rotating" | "error" | "waiting" | "ready";
 
 /** Label and badge tone of each {@link MeshNodeState}. */
 export const MESH_STATE_META: Record<MeshNodeState, { label: string; tone: Tone }> = {

@@ -19,14 +19,7 @@ import { environments, services } from "./projects";
 
 /** Lifecycle of one Cloudflare deployment (ADR 0011). */
 export type CfDeploymentStatus =
-  | "pushing"
-  | "uploading"
-  | "rolling_out"
-  | "warming"
-  | "routing"
-  | "active"
-  | "removed"
-  | "failed";
+  "pushing" | "uploading" | "rolling_out" | "warming" | "routing" | "active" | "removed" | "failed";
 
 /** Whether a service-environment's Cloudflare runtime serves traffic. */
 export type CfRuntimeStatus = "active" | "disabled";

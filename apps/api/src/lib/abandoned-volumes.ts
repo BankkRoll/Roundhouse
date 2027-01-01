@@ -36,11 +36,7 @@ import { VOLUME_DELETE_RESEND_MS, type VolumeRow, volumeOf } from "./volumes";
 
 /** Where an abandoned copy stands, for the dashboard. */
 export type AbandonedCopyState =
-  | "waiting_for_server"
-  | "scheduled"
-  | "kept"
-  | "deleting"
-  | "deleted";
+  "waiting_for_server" | "scheduled" | "kept" | "deleting" | "deleted";
 
 /** Volume statuses the live replacement must have before the old copy goes. */
 const SETTLED = ["ready", "degraded"] as const;

@@ -55,16 +55,11 @@ export type DbQueryBody = Omit<DbQuery, "type" | "id" | "node_id" | "iat" | "exp
 
 /** Why a query could not run on the node. */
 export type RunQueryFailure =
-  | "not_connected"
-  | "protocol_too_old"
-  | "rate_limited"
-  | "busy"
-  | "timeout";
+  "not_connected" | "protocol_too_old" | "rate_limited" | "busy" | "timeout";
 
 /** What the node Durable Object's `runQuery` returns. */
 export type RunQueryOutcome =
-  | { ok: true; result: DbQueryResult }
-  | { ok: false; reason: RunQueryFailure };
+  { ok: true; result: DbQueryResult } | { ok: false; reason: RunQueryFailure };
 
 /** Runs one query on a node; the node Durable Object's `runQuery`. */
 export type QueryRunner = (query: DbQueryBody) => Promise<RunQueryOutcome>;

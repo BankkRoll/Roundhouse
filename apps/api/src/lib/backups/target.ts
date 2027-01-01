@@ -28,11 +28,7 @@ export interface DataTarget {
 
 /** Why {@link findDataTarget} found nowhere to run. */
 export type DataTargetFailure =
-  | "no_volume"
-  | "volume_not_ready"
-  | "node_unavailable"
-  | "agent_outdated"
-  | "service_not_running";
+  "no_volume" | "volume_not_ready" | "node_unavailable" | "agent_outdated" | "service_not_running";
 
 /**
  * Finds the volume, node and replica of a service in an environment.

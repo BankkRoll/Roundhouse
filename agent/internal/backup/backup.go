@@ -449,6 +449,7 @@ func (c *countWriter) count() int64 {
 }
 
 func (r *Runner) runBackup(ctx context.Context, t backupTask, book *partURLs) (backupStats, error) {
+	//lint:ignore SA1019 apps/api/src/lib/age.ts creates X25519 keys, and stored backups use them.
 	recipient, err := age.ParseX25519Recipient(t.recipient)
 	if err != nil {
 		return backupStats{}, fmt.Errorf("age recipient: %w", err)

@@ -102,9 +102,7 @@ interface Plan {
 }
 
 type Verdict<T = object> =
-  | ({ kind: "ok" } & T)
-  | { kind: "stop" }
-  | { kind: "fail"; reason: string };
+  ({ kind: "ok" } & T) | { kind: "stop" } | { kind: "fail"; reason: string };
 type Check = Verdict | { kind: "pending" };
 
 const fail = (reason: string) => ({ kind: "fail", reason }) as const;

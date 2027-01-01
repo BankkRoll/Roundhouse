@@ -31,13 +31,7 @@ export interface LinodeProfile {
 
 /** Plan class. */
 export type LinodeTypeClass =
-  | "nanode"
-  | "standard"
-  | "dedicated"
-  | "premium"
-  | "gpu"
-  | "accelerated"
-  | "highmem";
+  "nanode" | "standard" | "dedicated" | "premium" | "gpu" | "accelerated" | "highmem";
 
 /** `GET /v4/linode/types` item. */
 export interface LinodeType {

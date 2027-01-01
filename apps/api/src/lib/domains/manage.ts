@@ -170,8 +170,7 @@ export async function assertDomainCapacity(
 
 /** Who holds a hostname, and whether it may be taken over. */
 export type HostnameHolder =
-  | { taken: false }
-  | { taken: true; stale: boolean; row: DomainRow; workspaceId: string };
+  { taken: false } | { taken: true; stale: boolean; row: DomainRow; workspaceId: string };
 
 /**
  * Who holds a hostname on this install. A holder is `stale` (may give it up)
