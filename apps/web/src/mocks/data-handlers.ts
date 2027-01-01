@@ -196,8 +196,7 @@ function freshSession(): Response | null {
 // -----------------------------------------------------------------------------
 
 type Granted<T> =
-  | ({ ok: true; guard: Extract<Guard, { ok: true }> } & T)
-  | { ok: false; response: Response };
+  ({ ok: true; guard: Extract<Guard, { ok: true }> } & T) | { ok: false; response: Response };
 
 function liveProject(projectId: string): Project | undefined {
   return db.deploy.projects.find((row) => row.id === projectId && !row.deleted);

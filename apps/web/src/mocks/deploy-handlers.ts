@@ -210,8 +210,7 @@ const noContent = () => new HttpResponse(null, { status: 204 });
 // -----------------------------------------------------------------------------
 
 type Found<T> =
-  | { ok: true; row: T; guard: Extract<Guard, { ok: true }> }
-  | { ok: false; response: Response };
+  { ok: true; row: T; guard: Extract<Guard, { ok: true }> } | { ok: false; response: Response };
 
 function liveProject(projectId: string) {
   return db.deploy.projects.find((row) => row.id === projectId && !row.deleted);

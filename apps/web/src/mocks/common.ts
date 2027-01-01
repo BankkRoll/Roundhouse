@@ -70,8 +70,7 @@ export function requireFreshSession(): Response | null {
 
 /** Result of {@link requireWorkspace}. */
 export type Guard =
-  | { ok: true; user: DbUser; membership: DbMembership }
-  | { ok: false; response: Response };
+  { ok: true; user: DbUser; membership: DbMembership } | { ok: false; response: Response };
 
 /**
  * Mirrors the API's RBAC gate: 401 without a session, 404 for non-members, 403 when the

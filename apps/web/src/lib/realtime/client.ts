@@ -40,13 +40,7 @@ export interface RealtimeSocket {
  * (access lost) and `not_found` (project gone) are final: the client stopped retrying.
  */
 export type RealtimeStatus =
-  | "connecting"
-  | "open"
-  | "reconnecting"
-  | "closed"
-  | "expired"
-  | "forbidden"
-  | "not_found";
+  "connecting" | "open" | "reconnecting" | "closed" | "expired" | "forbidden" | "not_found";
 
 /** Timer functions, injectable for tests. */
 export interface RealtimeTimers {

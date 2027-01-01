@@ -66,8 +66,7 @@ export interface VariableReference {
 
 /** A piece of a parsed value: literal text, or a reference to substitute. */
 export type ValueSegment =
-  | { type: "text"; text: string }
-  | { type: "reference"; reference: VariableReference };
+  { type: "text"; text: string } | { type: "reference"; reference: VariableReference };
 
 /** Codes of every error parsing or resolving can report. */
 export type VariableErrorCode =
@@ -196,8 +195,7 @@ export interface VariableError {
 
 /** Result of {@link resolveVariables}. */
 export type ResolveVariablesResult =
-  | { ok: true; env: Record<string, string> }
-  | { ok: false; errors: VariableError[] };
+  { ok: true; env: Record<string, string> } | { ok: false; errors: VariableError[] };
 
 const utf8Length = (s: string): number => {
   let n = 0;

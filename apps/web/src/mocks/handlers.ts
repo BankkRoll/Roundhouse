@@ -85,8 +85,7 @@ interface StringRule {
 }
 
 type Parsed<K extends string> =
-  | { ok: true; values: Record<K, string | undefined> }
-  | { ok: false; response: Response };
+  { ok: true; values: Record<K, string | undefined> } | { ok: false; response: Response };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

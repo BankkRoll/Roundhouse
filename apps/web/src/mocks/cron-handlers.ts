@@ -127,8 +127,7 @@ const conflict = (message: string) => apiError(409, "conflict", message);
 // -----------------------------------------------------------------------------
 
 type Granted<T> =
-  | ({ ok: true; guard: Extract<Guard, { ok: true }> } & T)
-  | { ok: false; response: Response };
+  ({ ok: true; guard: Extract<Guard, { ok: true }> } & T) | { ok: false; response: Response };
 
 function liveProject(projectId: string): Project | undefined {
   return db.deploy.projects.find((row) => row.id === projectId && !row.deleted);

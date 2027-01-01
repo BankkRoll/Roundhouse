@@ -326,11 +326,7 @@ export function normalizeHostname(input: string): string | null {
 
 /** Why a hostname can't be added as a custom domain. */
 export type CustomHostnameProblem =
-  | "invalid"
-  | "wildcard"
-  | "ip_address"
-  | "non_public"
-  | "reserved";
+  "invalid" | "wildcard" | "ip_address" | "non_public" | "reserved";
 
 /** Hostnames that belong to the install and can't be claimed. */
 export interface ReservedHostnames {

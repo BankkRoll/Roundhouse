@@ -118,9 +118,7 @@ export interface CfFailure {
 
 /** A step's verdict. */
 export type CfVerdict<T> =
-  | ({ kind: "ok" } & T)
-  | { kind: "stop"; status: DeploymentStatus }
-  | CfFailure;
+  ({ kind: "ok" } & T) | { kind: "stop"; status: DeploymentStatus } | CfFailure;
 
 /** What the pipeline needs to know about the deployment (a subset of the workflow's plan). */
 export interface CfPlan {

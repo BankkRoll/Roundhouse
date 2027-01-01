@@ -478,11 +478,7 @@ export function hasHighEntropyToken(value: string): boolean {
  * - `default`: none of the above; plain, changeable.
  */
 export type ClassificationReason =
-  | "public_prefix"
-  | "value_detected"
-  | "high_entropy"
-  | "secret_name"
-  | "default";
+  "public_prefix" | "value_detected" | "high_entropy" | "secret_name" | "default";
 
 /** Warnings a classification can carry. */
 export const CLASSIFICATION_WARNING_CODES = [

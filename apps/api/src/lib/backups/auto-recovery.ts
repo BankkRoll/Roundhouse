@@ -233,12 +233,7 @@ export async function pickRecoveryTarget(
 
 /** What one policy's tick decided; for logs and tests. */
 export type RecoveryOutcome =
-  | "idle"
-  | "watching"
-  | "recovering"
-  | "triggered"
-  | "blocked"
-  | "settled";
+  "idle" | "watching" | "recovering" | "triggered" | "blocked" | "settled";
 
 /**
  * Minute-tick claimer: walks enabled recovery policies and starts the

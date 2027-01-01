@@ -110,8 +110,7 @@ function mswPath(name: RouteName): string {
 // -----------------------------------------------------------------------------
 
 type Granted =
-  | { ok: true; workspaceId: string; userId: string }
-  | { ok: false; response: Response };
+  { ok: true; workspaceId: string; userId: string } | { ok: false; response: Response };
 
 /** Resolves the project's workspace and checks the caller's project role, in the API's order. */
 function projectAccess(projectId: string | undefined, what: string, action: Action): Granted {

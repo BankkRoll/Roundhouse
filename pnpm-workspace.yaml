@@ -20,3 +20,7 @@ overrides:
   # NOTE: @modelcontextprotocol/client pins cross-spawn 7.0.x, below the fix
   # for the critical advisory patched in 7.1.0.
   cross-spawn: "^7.1.0"
+  # NOTE: miniflare pins ws and jsdom's tree holds parse5 below the fixes for
+  # their high-severity denial-of-service advisories.
+  ws: "^8.23.4"
+  parse5: "^8.1.1"
